@@ -1,0 +1,7 @@
+C:\Users\Eric U. Hendrickson\Documents\MyPhantom-AI\CSharp_Version\MyPhantomAI\publish\MyPhantomAI.pdb
+C:\Users\Eric U. Hendrickson\Documents\MyPhantom-AI\CSharp_Version\MyPhantomAI\publish\D3DCompiler_47_cor3.dll
+C:\Users\Eric U. Hendrickson\Documents\MyPhantom-AI\CSharp_Version\MyPhantomAI\publish\PenImc_cor3.dll
+C:\Users\Eric U. Hendrickson\Documents\MyPhantom-AI\CSharp_Version\MyPhantomAI\publish\PresentationNative_cor3.dll
+C:\Users\Eric U. Hendrickson\Documents\MyPhantom-AI\CSharp_Version\MyPhantomAI\publish\vcruntime140_cor3.dll
+C:\Users\Eric U. Hendrickson\Documents\MyPhantom-AI\CSharp_Version\MyPhantomAI\publish\wpfgfx_cor3.dll
+C:\Users\Eric U. Hendrickson\Documents\MyPhantom-AI\CSharp_Version\MyPhantomAI\publish\MyPhantomAI.exe

@@ -1,0 +1,409 @@
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace MyPhantomAI
+{
+    public class LoginForm : Form
+    {
+        private TabControl _tabControl = null!;
+        private TextBox _loginEmail = null!;
+        private TextBox _loginPassword = null!;
+        private TextBox _registerEmail = null!;
+        private TextBox _registerPassword = null!;
+        private TextBox _registerConfirm = null!;
+        private Label _errorLabel = null!;
+        private Label _errorLabel2 = null!;
+
+        // Colors
+        private static readonly Color BgColor = Color.FromArgb(5, 10, 20);
+        private static readonly Color SurfaceColor = Color.FromArgb(17, 29, 48);
+        private static readonly Color AccentColor = Color.FromArgb(0, 212, 255);
+        private static readonly Color TextColor = Color.FromArgb(232, 244, 255);
+        private static readonly Color Text2Color = Color.FromArgb(138, 168, 200);
+        private static readonly Color Text3Color = Color.FromArgb(74, 106, 138);
+        private static readonly Color BorderColor = Color.FromArgb(25, 45, 80);
+
+        public User? LoggedInUser { get; private set; }
+
+        public LoginForm()
+        {
+            InitializeComponent();
+        }
+
+        private void InitializeComponent()
+        {
+            this.Text = "PhantomAI - Login";
+            this.Size = new Size(450, 550);
+            this.MinimumSize = new Size(450, 550);
+            this.MaximumSize = new Size(450, 550);
+            this.BackColor = BgColor;
+            this.ForeColor = TextColor;
+            this.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point);
+            this.StartPosition = FormStartPosition.CenterScreen;
+            this.FormBorderStyle = FormBorderStyle.FixedSingle;
+            this.Icon = GetIconFromFile();
+
+            // Logo - Load from Icon.jpg
+            var logoPanel = new Panel
+            {
+                Location = new Point(175, 15),
+                Size = new Size(100, 100),
+                BackColor = Color.Transparent,
+                BorderStyle = BorderStyle.None
+            };
+            
+            try
+            {
+                var logoImage = LoadImage("Icon.jpg");
+                if (logoImage != null)
+                {
+                    var pictureBox = new PictureBox
+                    {
+                        Image = logoImage,
+                        Dock = DockStyle.Fill,
+                        SizeMode = PictureBoxSizeMode.Zoom,
+                        BackColor = Color.Transparent
+                    };
+                    logoPanel.Controls.Add(pictureBox);
+                }
+            }
+            catch
+            {
+                // Fallback to gradient if image not found
+                logoPanel.Paint += (s, e) =>
+                {
+                    using var brush = new System.Drawing.Drawing2D.LinearGradientBrush(
+                        new Point(0, 0), new Point(100, 100),
+                        Color.FromArgb(30, 60, 100), Color.FromArgb(30, 20, 60));
+                    e.Graphics.FillEllipse(brush, 0, 0, 100, 100);
+                    using var pen = new Pen(Color.FromArgb(40, 80, 120), 2);
+                    e.Graphics.DrawEllipse(pen, 0, 0, 99, 99);
+                    using var font = new Font("Segoe UI", 32, FontStyle.Bold);
+                    e.Graphics.DrawString("P", font, new SolidBrush(AccentColor), 28, 20);
+                };
+            }
+
+            var title = new Label
+            {
+                Location = new Point(0, 110),
+                Size = new Size(450, 30),
+                BackColor = Color.Transparent,
+                ForeColor = TextColor,
+                Font = new Font("Segoe UI", 18, FontStyle.Bold),
+                Text = "PhantomAI",
+                TextAlign = ContentAlignment.MiddleCenter
+            };
+
+            var subtitle = new Label
+            {
+                Location = new Point(0, 135),
+                Size = new Size(450, 25),
+                BackColor = Color.Transparent,
+                ForeColor = Text3Color,
+                Font = new Font("Segoe UI", 10),
+                Text = "Self-Learning AI Assistant",
+                TextAlign = ContentAlignment.MiddleCenter
+            };
+
+            // Tab control for Login/Register
+            _tabControl = new TabControl
+            {
+                Location = new Point(30, 170),
+                Size = new Size(390, 260),
+                BackColor = SurfaceColor,
+                ForeColor = TextColor
+            };
+
+            // Login Tab
+            var loginTab = new TabPage("Login");
+            loginTab.BackColor = SurfaceColor;
+
+            var loginEmailLabel = new Label
+            {
+                Location = new Point(20, 20),
+                AutoSize = true,
+                ForeColor = Text2Color,
+                BackColor = Color.Transparent,
+                Text = "Email"
+            };
+
+            _loginEmail = new TextBox
+            {
+                Location = new Point(20, 45),
+                Size = new Size(340, 30),
+                BackColor = BgColor,
+                ForeColor = TextColor,
+                BorderStyle = BorderStyle.FixedSingle
+            };
+
+            var loginPassLabel = new Label
+            {
+                Location = new Point(20, 85),
+                AutoSize = true,
+                ForeColor = Text2Color,
+                BackColor = Color.Transparent,
+                Text = "Password"
+            };
+
+            _loginPassword = new TextBox
+            {
+                Location = new Point(20, 110),
+                Size = new Size(340, 30),
+                BackColor = BgColor,
+                ForeColor = TextColor,
+                BorderStyle = BorderStyle.FixedSingle,
+                UseSystemPasswordChar = true
+            };
+
+            _errorLabel = new Label
+            {
+                Location = new Point(20, 150),
+                Size = new Size(340, 30),
+                AutoSize = true,
+                ForeColor = Color.FromArgb(255, 100, 100),
+                BackColor = Color.Transparent,
+                Visible = false
+            };
+
+            var loginBtn = new Button
+            {
+                Location = new Point(20, 185),
+                Size = new Size(340, 40),
+                BackColor = AccentColor,
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Text = "Login",
+                Font = new Font("Segoe UI", 12, FontStyle.Bold)
+            };
+            loginBtn.FlatAppearance.BorderColor = AccentColor;
+            loginBtn.Click += LoginBtn_Click;
+
+            loginTab.Controls.AddRange(new Control[] { loginEmailLabel, _loginEmail, loginPassLabel, _loginPassword, _errorLabel, loginBtn });
+
+            // Register Tab
+            var registerTab = new TabPage("Register");
+            registerTab.BackColor = SurfaceColor;
+
+            var regEmailLabel = new Label
+            {
+                Location = new Point(20, 10),
+                AutoSize = true,
+                ForeColor = Text2Color,
+                BackColor = Color.Transparent,
+                Text = "Email"
+            };
+
+            _registerEmail = new TextBox
+            {
+                Location = new Point(20, 35),
+                Size = new Size(340, 30),
+                BackColor = BgColor,
+                ForeColor = TextColor,
+                BorderStyle = BorderStyle.FixedSingle
+            };
+
+            var regPassLabel = new Label
+            {
+                Location = new Point(20, 75),
+                AutoSize = true,
+                ForeColor = Text2Color,
+                BackColor = Color.Transparent,
+                Text = "Password"
+            };
+
+            _registerPassword = new TextBox
+            {
+                Location = new Point(20, 100),
+                Size = new Size(340, 30),
+                BackColor = BgColor,
+                ForeColor = TextColor,
+                BorderStyle = BorderStyle.FixedSingle,
+                UseSystemPasswordChar = true
+            };
+
+            var regConfirmLabel = new Label
+            {
+                Location = new Point(20, 140),
+                AutoSize = true,
+                ForeColor = Text2Color,
+                BackColor = Color.Transparent,
+                Text = "Confirm Password"
+            };
+
+            _registerConfirm = new TextBox
+            {
+                Location = new Point(20, 165),
+                Size = new Size(340, 30),
+                BackColor = BgColor,
+                ForeColor = TextColor,
+                BorderStyle = BorderStyle.FixedSingle,
+                UseSystemPasswordChar = true
+            };
+
+            _errorLabel2 = new Label
+            {
+                Location = new Point(20, 205),
+                Size = new Size(340, 30),
+                AutoSize = true,
+                ForeColor = Color.FromArgb(255, 100, 100),
+                BackColor = Color.Transparent,
+                Visible = false
+            };
+
+            var registerBtn = new Button
+            {
+                Location = new Point(20, 230),
+                Size = new Size(340, 40),
+                BackColor = AccentColor,
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Text = "Create Account",
+                Font = new Font("Segoe UI", 12, FontStyle.Bold)
+            };
+            registerBtn.FlatAppearance.BorderColor = AccentColor;
+            registerBtn.Click += RegisterBtn_Click;
+
+            registerTab.Controls.AddRange(new Control[] { regEmailLabel, _registerEmail, regPassLabel, _registerPassword, regConfirmLabel, _registerConfirm, _errorLabel2, registerBtn });
+
+            _tabControl.TabPages.Add(loginTab);
+            _tabControl.TabPages.Add(registerTab);
+
+            // Free chat info
+            var freeInfo = new Label
+            {
+                Location = new Point(0, 435),
+                Size = new Size(450, 30),
+                BackColor = Color.Transparent,
+                ForeColor = Text3Color,
+                Font = new Font("Segoe UI", 9),
+                Text = "50 free chats included. Subscribe for unlimited access.",
+                TextAlign = ContentAlignment.MiddleCenter
+            };
+
+            this.Controls.AddRange(new Control[] { logoPanel, title, subtitle, _tabControl, freeInfo });
+        }
+
+        private void LoginBtn_Click(object? sender, EventArgs e)
+        {
+            var email = _loginEmail.Text.Trim();
+            var password = _loginPassword.Text;
+
+            if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
+            {
+                _errorLabel.Text = "Please fill in all fields.";
+                _errorLabel.Visible = true;
+                return;
+            }
+
+            if (DataManager.ValidateUser(email, password, out var user))
+            {
+                LoggedInUser = user;
+                this.DialogResult = DialogResult.OK;
+                this.Close();
+            }
+            else
+            {
+                _errorLabel.Text = "Invalid email or password.";
+                _errorLabel.Visible = true;
+            }
+        }
+
+        private void RegisterBtn_Click(object? sender, EventArgs e)
+        {
+            var email = _registerEmail.Text.Trim();
+            var password = _registerPassword.Text;
+            var confirm = _registerConfirm.Text;
+
+            if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password) || string.IsNullOrEmpty(confirm))
+            {
+                _errorLabel2.Text = "Please fill in all fields.";
+                _errorLabel2.Visible = true;
+                return;
+            }
+
+            if (!email.Contains("@"))
+            {
+                _errorLabel2.Text = "Please enter a valid email address.";
+                _errorLabel2.Visible = true;
+                return;
+            }
+
+            if (password != confirm)
+            {
+                _errorLabel2.Text = "Passwords do not match.";
+                _errorLabel2.Visible = true;
+                return;
+            }
+
+            if (password.Length < 6)
+            {
+                _errorLabel2.Text = "Password must be at least 6 characters.";
+                _errorLabel2.Visible = true;
+                return;
+            }
+
+            if (DataManager.RegisterUser(email, password, out var user))
+            {
+                LoggedInUser = user;
+                _errorLabel2.Text = "✓ Account created successfully!";
+                _errorLabel2.ForeColor = Color.FromArgb(100, 200, 100);
+                _errorLabel2.Visible = true;
+                System.Threading.Thread.Sleep(1500);
+                this.DialogResult = DialogResult.OK;
+                this.Close();
+            }
+            else
+            {
+                _errorLabel2.Text = "Email already registered or invalid.";
+                _errorLabel2.Visible = true;
+            }
+        }
+
+        /// <summary>
+        /// Load image from file with multiple fallback paths
+        /// </summary>
+        private Image? LoadImage(string filename)
+        {
+            var pathsToTry = new[]
+            {
+                System.IO.Path.Combine(Application.StartupPath, filename),
+                System.IO.Path.Combine(Application.StartupPath, "..", filename),
+                System.IO.Path.Combine(Application.StartupPath, "..", "..", filename),
+                System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, filename),
+                System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PhantomStudios", "MyPhantomAI", filename)
+            };
+
+            foreach (var path in pathsToTry)
+            {
+                if (System.IO.File.Exists(path))
+                {
+                    try
+                    {
+                        return Image.FromFile(path);
+                    }
+                    catch { }
+                }
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Get icon from Icon.jpg file
+        /// </summary>
+        private Icon? GetIconFromFile()
+        {
+            try
+            {
+                var image = LoadImage("Icon.jpg");
+                if (image != null)
+                {
+                    var bitmap = new Bitmap(image, new Size(32, 32));
+                    return Icon.FromHandle(bitmap.GetHicon());
+                }
+            }
+            catch { }
+            return null;
+        }
+    }
+}

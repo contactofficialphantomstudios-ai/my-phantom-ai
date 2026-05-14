@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>MyPhantomAI</AssemblyName>
+    <RootNamespace>MyPhantomAI</RootNamespace>
+    <Version>1.0.0</Version>
+    <Authors>Phantom Studios</Authors>
+    <Company>Phantom Studios</Company>
+    <Product>MyPhantom-AI</Product>
+    <Description>Self-Learning AI Assistant Desktop Application</Description>
+    <Copyright>Copyright © Phantom Studios 2026</Copyright>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="System.Net.Http" Version="4.3.4" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
+    <PackageReference Include="Google.Apis.Auth" Version="1.68.0" />
+    <PackageReference Include="Google.Apis" Version="1.68.0" />
+    <PackageReference Include="Google.Apis.Core" Version="1.68.0" />
+  </ItemGroup>
+
+</Project>
